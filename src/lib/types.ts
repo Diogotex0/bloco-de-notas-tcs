@@ -52,6 +52,8 @@ export interface Note {
   createdAt: number
   updatedAt: number
   situacao: Situacao
+  /** Quando foi finalizada (0 = não está finalizada). Conta para "feitas no dia". */
+  finalizadaEm: number
   /** Data em que foi para a lixeira (0 = não está na lixeira). */
   excluidaEm: number
   /** Se já ofereceu copiar dados de outra análise do mesmo CNPJ. */

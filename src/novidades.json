@@ -1,7 +1,10 @@
 {
-  "versao": "2026.11.26-7",
-  "data": "2026-11-26",
+  "versao": "2026.12.17-1",
+  "data": "2026-12-17",
   "itens": [
-    "Anotações: nova pergunta \"Tem alinhamento?\" no fim da etapa. No Sim, escreva o alinhamento e ele entra no fim do texto final; no Não, é só seguir"
+    "Clima de fim de ano: \"Boas festas, equipe!\" na primeira abertura do dia e contagem regressiva para o Natal e o Ano Novo no rodapé",
+    "Filiais: clique no CNPJ para copiar só os números, sem pontuação, para a conferência da réplica",
+    "Lista lateral separada por dia, com quantas foram feitas em cada dia, e o total de hoje e da semana no topo",
+    "Caderno: todas as propostas por dia e por extenso, com busca, total da semana e do mês, resumo do dia para copiar e impressão em PDF"
   ]
 }

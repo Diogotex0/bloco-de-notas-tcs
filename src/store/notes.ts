@@ -146,6 +146,8 @@ export const useNotes = create<NotesState>()(
             if (!n) return
             fn(n)
             n.updatedAt = Date.now()
+            if (n.situacao !== 'finalizada') n.finalizadaEm = 0
+            else if (!n.finalizadaEm) n.finalizadaEm = n.updatedAt
           })
         },
 
@@ -226,6 +228,7 @@ export const useNotes = create<NotesState>()(
           copia.id = uid()
           copia.createdAt = copia.updatedAt = Date.now()
           copia.situacao = 'analise'
+          copia.finalizadaEm = 0
           copia.anexosOk = []
           copia.excluidaEm = 0
           set((s) => {

@@ -98,6 +98,7 @@ export function novaNota(): Note {
     createdAt: now,
     updatedAt: now,
     situacao: 'analise',
+    finalizadaEm: 0,
     excluidaEm: 0,
     reaproveitar: '',
     anexosOk: [],
@@ -164,6 +165,9 @@ export function normalizarNota(raw: unknown): Note | null {
   if (!n.id || typeof raw.id !== 'string') n.id = uid()
   if (!['', 'ativo', 'inativo'].includes(n.receita)) n.receita = ''
   if (!['analise', 'aguardando', 'finalizada'].includes(n.situacao)) n.situacao = 'analise'
+  // Finalizadas antes de existir a data de finalização: usa a última alteração.
+  if (n.situacao !== 'finalizada') n.finalizadaEm = 0
+  else if (!(n.finalizadaEm > 0)) n.finalizadaEm = n.updatedAt || n.createdAt || Date.now()
   if (!['', 'feito', 'ignorado'].includes(n.reaproveitar)) n.reaproveitar = ''
   n.anexosOk = n.anexosOk.filter((x): x is string => typeof x === 'string')
   const notasRaw = isObj(raw.notasEtapa) ? raw.notasEtapa : {}

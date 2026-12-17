@@ -7,6 +7,7 @@ import { janela } from '../lib/janela'
 import { useCurrent } from '../store/notes'
 import { AnexosDialog } from './Anexos'
 import { RevisaoDialog } from './Revisao'
+import { CadernoDialog } from './Caderno'
 import { ModeloEditor } from './ModeloEditor'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ReferenciaDialogs } from './Referencia'
@@ -88,6 +89,7 @@ export function Overlays() {
     <>
       <Toaster />
       <RevisaoDialog />
+      <CadernoDialog />
       <ReferenciaDialogs />
       <ConfirmDialog />
       <ModeloEditor />

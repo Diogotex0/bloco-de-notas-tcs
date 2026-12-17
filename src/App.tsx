@@ -22,6 +22,7 @@ import { MiniApp } from './components/MiniApp'
 import { Button, cx } from './components/ui'
 import { Stepper } from './components/Stepper'
 import { Comparacao } from './components/Comparacao'
+import { BoasFestas } from './components/BoasFestas'
 
 /** Atalhos, colar inteligente e lembrete de anexos na aba principal. */
 function useEventosGlobais() {
@@ -111,6 +112,8 @@ export default function App() {
           )}
         </main>
       </div>
+
+      <BoasFestas />
 
       {/* Botão flutuante de copiar no celular */}
       {n && !pip && (

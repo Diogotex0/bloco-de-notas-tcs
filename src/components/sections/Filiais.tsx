@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Plus, Trash2, X } from 'lucide-react'
+import { Check, Copy, Plus, Trash2, X } from 'lucide-react'
 import type { Filial, Note, Tri } from '../../lib/types'
 import { novaFilial } from '../../lib/defaults'
 import { cnpjClean, cnpjFormat, cnpjValido, extrairCnpjs } from '../../lib/cnpj'
-import { removerComDesfazer } from '../../lib/actions'
+import { copiarTexto, removerComDesfazer } from '../../lib/actions'
 import { useNotes } from '../../store/notes'
 import { porId } from '../../lib/janela'
 import { toast } from '../../store/toast'
@@ -247,7 +247,17 @@ function LinhaFilial({
   onSelect: (v: boolean, shift: boolean) => void
 }) {
   const editar = useNotes((s) => s.editar)
+  const [copiado, setCopiado] = useState(false)
   const valido = cnpjValido(f.cnpj)
+  const copiar = async () => {
+    // Vai só com números (e letras, no CNPJ alfanumérico): é como o sistema da conferência aceita.
+    const ok = await copiarTexto(f.cnpj)
+    toast(ok ? `${f.cnpj} copiado, sem pontuação` : 'Não foi possível copiar', { type: ok ? 'success' : 'danger', duration: 1800 })
+    if (ok) {
+      setCopiado(true)
+      window.setTimeout(() => setCopiado(false), 1400)
+    }
+  }
   const barra = f.replica === true ? 'bg-ok' : f.replica === false ? 'bg-bad' : 'bg-line-strong'
   return (
     <motion.div
@@ -266,7 +276,19 @@ function LinhaFilial({
       <span className={cx('absolute inset-y-0 left-0 w-0.5', barra)} />
       <Checkbox checked={selecionada} onChange={onSelect} ariaLabel={`Selecionar ${cnpjFormat(f.cnpj)}`} />
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-        <span className="font-mono text-[13.5px] tracking-tight text-fg tabular-nums">{cnpjFormat(f.cnpj)}</span>
+        <button
+          type="button"
+          onClick={() => void copiar()}
+          title="Copiar só os números"
+          className="group/cnpj -mx-1 inline-flex items-center gap-1.5 rounded-sm px-1 py-0.5 font-mono text-[13.5px] tracking-tight text-fg tabular-nums transition-colors hover:bg-surface-3"
+        >
+          {cnpjFormat(f.cnpj)}
+          {copiado ? (
+            <Check className="size-3.5 text-ok" />
+          ) : (
+            <Copy className="size-3.5 text-fg-3 opacity-0 transition-opacity group-hover/cnpj:opacity-100 group-focus-visible/cnpj:opacity-100" />
+          )}
+        </button>
         {!valido && <Tag tone="warn">CNPJ inválido</Tag>}
         {valido && raizDiferente && <Tag tone="muted">raiz diferente da matriz</Tag>}
       </div>

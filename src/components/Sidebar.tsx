@@ -1,11 +1,14 @@
 import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Archive, BellOff, BellRing, Download, FileSpreadsheet, FileText, Settings2, Moon, Plus, Search, Sun, Upload, X } from 'lucide-react'
+import { Archive, BellOff, BellRing, BookOpen, Download, TreePine, FileSpreadsheet, FileText, Settings2, Moon, Plus, Search, Sun, Upload, X } from 'lucide-react'
 import type { Note } from '../lib/types'
 import { analisar, statusDe, type NoteStatus } from '../lib/analyze'
 import { notaVazia } from '../lib/defaults'
 import { cnpjClean } from '../lib/cnpj'
 import { relTime } from '../lib/dates'
+import { agruparPorDia, diaDe, inicioSemana, plural, rotuloDia } from '../lib/dias'
+import { abrirCaderno } from '../store/caderno'
+import { contagemFestas } from '../lib/festas'
 import { esvaziarLixeira, exportarBackup, focarQuandoExistir, importarBackup } from '../lib/actions'
 import { diasRestantesLixeira, useNotes } from '../store/notes'
 import { useUi, type Filtro } from '../store/ui'
@@ -32,6 +35,14 @@ const dotLabel: Record<NoteStatus, string> = {
 
 const aba = (n: Note): Filtro => (n.excluidaEm ? 'lixeira' : n.situacao === 'finalizada' ? 'finalizadas' : 'abertas')
 const naAba = (n: Note, f: Filtro) => aba(n) === f
+
+/** Dia em que a anotação aparece em cada aba: criação, finalização ou exclusão. */
+const diaNaAba = (n: Note, f: Filtro) => diaDe(f === 'lixeira' ? n.excluidaEm : f === 'finalizadas' ? n.finalizadaEm || n.updatedAt : n.createdAt)
+const CONTA: Record<Filtro, [string, string]> = {
+  abertas: ['criada', 'criadas'],
+  finalizadas: ['finalizada', 'finalizadas'],
+  lixeira: ['excluída', 'excluídas'],
+}
 
 const ABAS: { k: Filtro; label: string }[] = [
   { k: 'abertas', label: 'Abertas' },
@@ -74,7 +85,13 @@ export function Sidebar() {
     const termo = semAcento(q.trim())
     const digitos = cnpjClean(q)
     return [...notes]
-      .sort((a, b) => (filtro === 'lixeira' ? b.excluidaEm - a.excluidaEm : b.updatedAt - a.updatedAt))
+      .sort((a, b) =>
+        filtro === 'lixeira'
+          ? b.excluidaEm - a.excluidaEm
+          : filtro === 'finalizadas'
+            ? (b.finalizadaEm || b.updatedAt) - (a.finalizadaEm || a.updatedAt)
+            : b.updatedAt - a.updatedAt,
+      )
       .filter((n) => naAba(n, filtro))
       .filter((n) => {
         if (!termo) return true
@@ -87,6 +104,20 @@ export function Sidebar() {
 
   const contagem = { abertas: 0, finalizadas: 0, lixeira: 0 }
   notes.forEach((n) => contagem[aba(n)]++)
+  const grupos = agruparPorDia(lista, (n) => diaNaAba(n, filtro))
+  const festas = contagemFestas()
+
+  // Feitas = finalizadas no dia.
+  const hoje = diaDe(Date.now())
+  const semana = inicioSemana()
+  let feitasHoje = 0
+  let feitasSemana = 0
+  for (const n of notes) {
+    if (n.excluidaEm || n.situacao !== 'finalizada' || !n.finalizadaEm) continue
+    const d = diaDe(n.finalizadaEm)
+    if (d === hoje) feitasHoje++
+    if (d >= semana) feitasSemana++
+  }
 
   const abrirNota = (id: string) => {
     abrir(id)
@@ -165,6 +196,23 @@ export function Sidebar() {
           )}
         </label>
 
+        {/* Feitas hoje e na semana: abre o caderno */}
+        <button
+          type="button"
+          onClick={() => {
+            abrirCaderno(hoje)
+            setNav(false)
+          }}
+          title="Abrir o caderno: todas as propostas por dia"
+          className="-mt-1 flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-left transition-colors hover:border-line-strong hover:bg-surface-2"
+        >
+          <BookOpen className="size-4 shrink-0 text-fg-3" />
+          <span className="min-w-0 flex-1 text-[12.5px] text-fg-2">
+            Hoje: <span className="font-semibold text-fg tabular-nums">{plural(feitasHoje, 'feita', 'feitas')}</span>
+          </span>
+          <span className="text-[11.5px] whitespace-nowrap text-fg-3 tabular-nums">semana {feitasSemana}</span>
+        </button>
+
         {/* Filtro: em aberto, finalizadas e lixeira */}
         <div className="-mx-3.5 flex gap-4 border-b border-line px-5" role="tablist">
           {ABAS.map((a) => (
@@ -198,9 +246,20 @@ export function Sidebar() {
         <nav className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
           <div className="relative grid gap-0.5">
             <AnimatePresence initial={false} mode="popLayout">
-              {lista.map((n) => (
-                <ItemNota key={n.id} n={n} ativo={n.id === currentId} onClick={() => abrirNota(n.id)} />
-              ))}
+              {grupos.flatMap((g) => [
+                <motion.div
+                  key={`dia-${g.dia}`}
+                  layout="position"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, transition: { duration: 0.1 } }}
+                  className="sticky top-0 z-10 flex items-baseline justify-between gap-2 bg-surface px-3 pt-2.5 pb-1 first:pt-0.5"
+                >
+                  <span className="text-[12px] font-semibold text-fg-2">{rotuloDia(g.dia)}</span>
+                  <span className="text-[11.5px] text-fg-3 tabular-nums">{plural(g.itens.length, ...CONTA[filtro])}</span>
+                </motion.div>,
+                ...g.itens.map((n) => <ItemNota key={n.id} n={n} ativo={n.id === currentId} onClick={() => abrirNota(n.id)} />),
+              ])}
             </AnimatePresence>
           </div>
           {!lista.length && (
@@ -212,6 +271,21 @@ export function Sidebar() {
 
         {/* Rodapé */}
         <div className="grid gap-1 border-t border-line pt-3">
+          {festas && (
+            <p className="flex items-center gap-2.5 px-2 pb-1 text-[12.5px] font-medium text-ok">
+              <TreePine className="size-4 shrink-0" />
+              {festas}
+            </p>
+          )}
+          <RodapeBtn
+            icon={<BookOpen />}
+            onClick={() => {
+              abrirCaderno()
+              setNav(false)
+            }}
+          >
+            Caderno
+          </RodapeBtn>
           <RodapeBtn
             icon={<FileText />}
             onClick={() => {

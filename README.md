@@ -63,6 +63,9 @@ Só uma etapa fica aberta por vez; as fechadas mostram um resumo do que já foi 
 - **Respostas prontas** (<kbd>Alt</kbd>+<kbd>R</kbd>): os textos de pendência e devolução da planilha de referência, com busca e com os dados da anotação já preenchidos; o que falta fica marcado.
 - **Respostas sugeridas:** o bloco olha a anotação e sugere a resposta certa (mandato vencido, falta contrato ou ata de eleição, documento já usado na análise anterior, procuração não validada, fundo).
 - **Procuração que não validou:** escolha como foi assinada (D4Sign, Clicksign, DocuSign, Certisign…) e marque "Não foi possível validar"; a pendência daquela plataforma abre pronta.
+- **CNPJ da filial sem pontuação:** na etapa Filiais, clique no CNPJ para copiar só os números (para a conferência da réplica).
+- **Por dia:** a lista lateral separa as anotações por dia, com quantas em cada dia, e mostra as feitas hoje e na semana. Feita = finalizada.
+- **Caderno:** todas as propostas por dia e por extenso, com busca, totais de hoje, semana e mês, "Copiar resumo do dia" e "Imprimir / PDF".
 - **Colar inteligente:** aperte <kbd>Ctrl</kbd>+<kbd>V</kbd> fora dos campos e o bloco descobre o que é (CNPJ, vários CNPJs → filiais, nº da proposta, razão social, data → pergunta o campo).
 - **Data rápida:** digite `010524` → 01/05/2024. Também aceita `hoje` e `ontem`.
 - **Teclado:** <kbd>Enter</kbd> vai para o próximo campo, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> para a próxima etapa, letras escolhem opções (<kbd>S</kbd>/<kbd>N</kbd>).
